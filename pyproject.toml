@@ -1,0 +1,27 @@
+[project]
+name = "dncnn-repro"
+version = "0.1.0"
+description = "Reproduction of DnCNN (Zhang et al., TIP 2017) for Gaussian image denoising - course project"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch==2.9.1",
+    "torchvision==0.24.1",
+    "numpy",
+    "scipy",
+    "pillow",
+    "tqdm",
+    "matplotlib",
+    "pyyaml",
+    "bm3d",
+    "h5py",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu126" }]
+torchvision = [{ index = "pytorch-cu126" }]

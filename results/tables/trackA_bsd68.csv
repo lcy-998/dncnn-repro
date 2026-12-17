@@ -1,0 +1,4 @@
+dataset,sigma,psnr,ssim,paper_psnr,n_images,ckpt
+BSD68,15,31.7422,0.8945,31.73,68,dncnn_15.pth
+BSD68,25,29.2341,0.8333,29.23,68,dncnn_25.pth
+BSD68,50,26.2287,0.7271,26.23,68,dncnn_50.pth

@@ -1,0 +1,13 @@
+# sigma=25, 5-hour budget, main experiment.
+# Values here are defaults; any CLI flag overrides them.
+nb: 17
+nc: 64
+patch: 40
+batch: 128
+sigma: 25
+lr: 1.0e-3
+min_lr: 1.0e-5
+budget-hours: 5.0
+eval-every: 500
+ckpt-every: 500
+name: dncnn_s25

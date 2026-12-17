@@ -1,0 +1,3 @@
+dataset,sigma,psnr,ssim,paper_psnr,n_images,ckpt
+Set12,25,30.0597,0.8557,30.43,12,dncnn_s25_best.pth
+BSD68,25,28.9656,0.8224,29.23,68,dncnn_s25_best.pth

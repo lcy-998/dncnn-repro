@@ -1,0 +1,2 @@
+dataset,sigma,psnr,ssim,paper_psnr,n_images,ckpt
+Set12,15,32.8603,0.9071,32.86,12,dncnn_15.pth

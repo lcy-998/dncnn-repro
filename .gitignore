@@ -1,0 +1,31 @@
+# Python environments / bytecode
+.venv/
+__pycache__/
+*.py[cod]
+.python-version
+
+# Tool caches
+.cache/
+
+# Datasets and downloaded/generated binary assets
+data/
+weights/
+*.pth
+*.mat
+*.tgz
+
+# Generated experiment artifacts (logs, plots, visual comparisons)
+results/logs/
+results/curves/
+results/visuals/
+
+# Non-code deliverables
+PPT/
+.Trash-0/
+
+# WorkBuddy workspace data
+.workbuddy/
+
+# OS files
+.DS_Store
+Thumbs.db

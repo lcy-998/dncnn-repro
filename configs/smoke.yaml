@@ -1,0 +1,12 @@
+# 1-minute smoke test: proves the whole pipeline runs end to end.
+# Expect a low PSNR -- this is a plumbing check, not a result.
+nb: 17
+nc: 64
+patch: 40
+batch: 16
+sigma: 25
+lr: 1.0e-3
+iters: 120
+eval-every: 60
+ckpt-every: 60
+name: smoke
