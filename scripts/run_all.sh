@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 PY=.venv/bin/python
 CACHE=.cache
 
-echo "==> [0/6] environment"
+echo "==> [0/7] environment"
 if [ ! -x "$PY" ]; then
   echo "creating venv with uv..."
   uv python pin 3.12
@@ -17,7 +17,7 @@ if [ ! -x "$PY" ]; then
 fi
 $PY -c "import torch; print('torch', torch.__version__, 'cuda', torch.cuda.is_available())"
 
-echo "==> [1/6] data"
+echo "==> [1/7] data"
 if [ ! -d data/train400 ] || [ ! -d data/Set12 ]; then
   mkdir -p "$CACHE"
   if [ ! -d "$CACHE/DnCNN-ref/testsets" ]; then
@@ -33,7 +33,7 @@ if [ ! -d data/train400 ] || [ ! -d data/Set12 ]; then
   $PY -m dncnn.prepare_data --root .
 fi
 
-echo "==> [2/6] convert official MatConvNet weights"
+echo "==> [2/7] convert official MatConvNet weights"
 if [ ! -f weights/dncnn_25.pth ]; then
   $PY -m dncnn.download_weights          # fetches .mat via the GitHub API
   for s in 15 25 50; do
@@ -41,18 +41,21 @@ if [ ! -f weights/dncnn_25.pth ]; then
   done
 fi
 
-echo "==> [3/6] track A: official weights vs the paper's numbers"
+echo "==> [3/7] track A: official weights vs the paper's numbers"
 $PY -m dncnn.evaluate --ckpt-dir weights --sigmas 15 25 50 \
   --datasets Set12 BSD68 --noise-reps 3 --csv results/tables/trackA.csv
 
-echo "==> [4/6] track C: BM3D baseline"
+echo "==> [4/7] track C: BM3D baseline"
 $PY -m dncnn.bm3d_eval --sigmas 15 25 50 --jobs 4 --csv results/tables/bm3d.csv
 
-echo "==> [5/6] track B: train sigma=25 for 5 hours"
+echo "==> [5/7] track B: train sigma=25 for 5 hours"
 $PY -m dncnn.train --config configs/s25.yaml
 
-echo "==> [6/6] evaluate our own model"
+echo "==> [6/7] evaluate our own model"
 $PY -m dncnn.evaluate --ckpt weights/dncnn_s25.pth --sigmas 25 \
   --datasets Set12 BSD68 --noise-reps 3 --csv results/tables/ours.csv
 
-echo "done. See results/tables/ and results/logs/"
+echo "==> [7/7] figures and merged results table"
+$PY -m dncnn.make_figures
+
+echo "done. See results/tables/, results/curves/, results/visuals/ and results/logs/"

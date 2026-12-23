@@ -49,19 +49,37 @@ uv sync
 bash scripts/run_all.sh
 ```
 
-分步执行：
+分步执行（下面第一步只是准备 `.cache/` 里的原始数据，与 `run_all.sh` 的
+`[1/7]` 相同；`prepare_data` 本身不下载任何东西，必须先跑这一步）：
 
 ```bash
+# 前置：下载 BSD500 与 cszn/DnCNN 的 testsets 到 .cache/
+mkdir -p .cache
+git clone --depth 1 --filter=blob:none --sparse \
+  https://github.com/cszn/DnCNN.git .cache/DnCNN-ref
+git -C .cache/DnCNN-ref sparse-checkout set testsets
+curl -L -A "Mozilla/5.0" -o .cache/BSR_bsds500.tgz \
+  "https://www2.eecs.berkeley.edu/Research/Projects/CS/vision/grouping/BSR/BSR_bsds500.tgz"
+tar xzf .cache/BSR_bsds500.tgz -C .cache
+
 uv run python -m dncnn.prepare_data --root .                  # 建 Train400/Set12/BSD68
-uv run python -m dncnn.download_weights                       # 官方 .mat 权重
-uv run python -m dncnn.mat2pth --in .cache/mat/sigma=25.mat \
-    --out weights/dncnn_25.pth                                # 转 PyTorch
-uv run python -m dncnn.evaluate --ckpt weights/dncnn_25.pth --sigmas 15 25 50 \
-    --datasets Set12 BSD68 --csv results/tables/trackA.csv
-uv run python -m dncnn.bm3d_eval --sigmas 15 25 50 --jobs 4
+uv run python -m dncnn.download_weights                       # 下载官方 .mat 权重到 .cache/mat/
+for s in 15 25 50; do                                         # 三个 σ 各自转成 PyTorch
+  uv run python -m dncnn.mat2pth --in ".cache/mat/sigma=$s.mat" \
+      --out "weights/dncnn_$s.pth"
+done
+uv run python -m dncnn.evaluate --ckpt-dir weights --sigmas 15 25 50 \
+    --datasets Set12 BSD68 --noise-reps 3 --csv results/tables/trackA.csv
+uv run python -m dncnn.bm3d_eval --sigmas 15 25 50 --jobs 4 --csv results/tables/bm3d.csv
 uv run python -m dncnn.train --config configs/s25.yaml        # 5 小时预算
+uv run python -m dncnn.evaluate --ckpt weights/dncnn_s25.pth --sigmas 25 \
+    --datasets Set12 BSD68 --noise-reps 3 --csv results/tables/ours.csv
 uv run python -m dncnn.make_figures                           # 表格 + 曲线 + 对比图
 ```
+
+> `run_all.sh` 会在数据/权重已存在时跳过下载，因此优先推荐用一键脚本。
+> 轨道 A 用的是 `--ckpt-dir weights`（按 σ 自动选 `dncnn_<σ>.pth`，需三个权重齐全）；
+> 若只想用单一权重测所有 σ，改用 `--ckpt <path>`，但那样复现不出论文表。
 
 > **GPU 注意**：`torch==2.9.1` 必须从 `cu126` 索引安装。PyPI 默认的是 cu128
 > 构建，其 arch 从 `sm_70` 起，MX250（sm_61 的 Pascal 卡）会直接报
@@ -90,8 +108,12 @@ uv run python -m dncnn.make_figures                           # 表格 + 曲线 
 
 ### 轨道 B / C
 
-自训练模型与 BM3D 的结果由 `results/tables/main.md` 汇总（跑完
-`scripts/run_all.sh` 后生成）。训练曲线见 `results/curves/training.png`。
+自训练模型与 BM3D 的结果由 `results/tables/main.md` 汇总（仓库中已附带一份
+参考结果；跑完 `scripts/run_all.sh` 的 `[7/7]` 会用本地实测数据覆盖它）。
+训练曲线 `results/curves/training.png` 与视觉对比图 `results/visuals/compare.png`
+由 `make_figures.py` 生成，**不随仓库提交**，需自行训练并运行出图步骤后才有。
+注意 `results/tables/*.csv` 与 `main.md` 已入库，重跑脚本会覆盖它们，使工作区
+出现改动；如需保留原结果请先另存。
 
 > **踩坑记录（值得写进报告）**：最初我在送网络前对含噪图做了 `clip(0,1)`，
 > 结果 Set12 σ=15 只差 0.03 dB、σ=25 差 0.08 dB，但 **σ=50 差了 0.61 dB**。
