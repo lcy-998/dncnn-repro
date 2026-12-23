@@ -10,10 +10,38 @@ for Image Denoising* (IEEE TIP 2017) 的灰度高斯去噪结果。
 
 ---
 
+## 0. 环境前置（换机器前必读）
+
+以下环境在原作者机器上验证通过；在新机器或不同平台上复现前请先核对，否则
+`uv sync` 可能直接失败。
+
+- **包管理器**：需先安装 [uv](https://docs.astral.sh/uv/)。本仓库用 `uv.lock`
+  锁定全部依赖版本，建议用 `uv sync` 而不是 `pip install`。
+- **Python 版本**：**必须是 3.12**（`pyproject.toml` 为 `>=3.12,<3.13`，
+  `uv.lock` 为 `==3.12.*`）。`uv python pin 3.12` 会让 uv 自动下载并安装
+  3.12，无需系统预装。
+- **平台与 CUDA**：`uv.lock` 锁定的 `torch==2.9.1+cu126` 与
+  `torchvision==0.24.1+cu126` 来自 `download.pytorch.org/whl/cu126`，
+  **仅提供 Linux（x86_64 / aarch64）与 Windows（x86_64）的 wheel，没有 macOS 包**，
+  并附带 15 个 `nvidia-*` CUDA 运行库。之所以固定 cu126，是因为 MX250 是
+  sm_61 的 Pascal 卡，必须用含 `sm_60` cubin 的 cu126 构建（见下方 GPU 注意）。
+  - 若你有 NVIDIA GPU 且驱动支持 CUDA 12.6+，可直接按第 1 节 `uv sync`。
+  - 若你在 **macOS、无 NVIDIA GPU，或想用 CPU / 新版 GPU**：不要直接沿用本仓库的
+    `uv.lock`。改 `pyproject.toml` 中的 `[[tool.uv.index]]` 和 `[tool.uv.sources]`
+    指向合适的 PyTorch 源（如 PyPI 的 CPU 版或 cu128），删除 `uv.lock` 后执行
+    `uv lock && uv sync`。CPU 同样可跑评测与训练，但自校准迭代数会远低于 GPU，
+    自训练部分（轨道 B）的数值不可与 README 中的表格直接比较；轨道 A（官方权重）
+    不受影响。
+- **首次安装体积与网络**：首次 `uv sync` 需联网从 PyPI 与 PyTorch 源下载
+  torch + CUDA 运行库，合计约数 GB，请预留下载时间和磁盘空间。原作者机器上的
+  本地 wheel 缓存不会随仓库提交，新 clone 无法命中。
+- **数据下载需联网**：`scripts/run_all.sh` 会从 GitHub（`cszn/DnCNN`）、
+  UC Berkeley（BSD500）拉取数据集与官方权重，全程需能访问这些站点。
+
 ## 1. 快速开始
 
 ```bash
-# 0) 环境（uv 会命中本地 wheel 缓存，torch 不需重新下载）
+# 0) 环境（首次需联网下载数 GB 依赖，详见第 0 节）
 uv python pin 3.12
 uv sync
 
